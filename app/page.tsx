@@ -46,6 +46,20 @@ const LANGUAGE_META: Record<string, { bg: string; text: string; ext: string }> =
 
 const LANGUAGES = ["Python", "Java", "C", "C++", "JavaScript", "HTML", "CSS", "SQL", "Other"];
 
+const formatDate = (dateInput: any) => {
+  if (!dateInput) return "Today";
+  try {
+    const d = new Date(dateInput);
+    if (isNaN(d.getTime())) return "Today";
+    const day = d.getDate();
+    const month = d.getMonth() + 1;
+    const year = String(d.getFullYear()).slice(-2);
+    return `${day}/${month}/${year}`;
+  } catch {
+    return "Today";
+  }
+};
+
 export default function ComputerPracticalCodesApp() {
   // Page States
   const [posts, setPosts] = useState<IPost[]>([]);
@@ -263,13 +277,11 @@ export default function ComputerPracticalCodesApp() {
       {/* Sleek Top Navigation Bar */}
       <nav id="navbar" className="h-16 px-6 flex items-center justify-between bg-slate-900/50 backdrop-blur-md border-b border-white/10 shrink-0 z-40">
         <div className="flex items-center gap-3 cursor-pointer select-none" onClick={() => { setSelectedLanguage("All"); setSearchQuery(""); }}>
-          <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-            </svg>
-          </div>
-          <span className="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
-            Computer Practical Codes
+          <span className="text-lg font-bold">
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
+              Sharing is caring
+            </span>
+            <span className="ml-1 text-slate-200">😝</span>
           </span>
         </div>
         
@@ -310,62 +322,13 @@ export default function ComputerPracticalCodesApp() {
         </div>
       </nav>
 
-      {/* Main Core Layout Grid (Sidebar + Main Content Viewport) */}
-      <div className="flex flex-1 overflow-hidden">
+      {/* Main Core Layout Grid (Main Content Viewport) */}
+      <div className="flex flex-1 overflow-hidden justify-center">
         
-        {/* Left Sidebar Frame Panel */}
-        <aside className="w-64 bg-slate-900/30 border-r border-white/5 p-6 flex flex-col gap-6 shrink-0 hidden md:flex">
-          <div className="flex flex-col flex-1 overflow-y-auto no-scrollbar">
-            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">Languages</h3>
-            <div className="space-y-1">
-              <button 
-                onClick={() => setSelectedLanguage("All")}
-                className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium border transition-all flex items-center justify-between ${
-                  selectedLanguage === "All"
-                    ? "bg-blue-500/10 text-blue-400 border-blue-500/20" 
-                    : "bg-transparent text-slate-400 border-transparent hover:bg-white/5"
-                }`}
-              >
-                <span>All Languages</span>
-                <span className="text-xs opacity-60">({posts.length})</span>
-              </button>
-              {LANGUAGES.map((lang) => {
-                const langCount = posts.filter(p => p.language === lang).length;
-                return (
-                  <button 
-                    key={lang}
-                    onClick={() => setSelectedLanguage(lang)}
-                    className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium border transition-colors flex items-center justify-between ${
-                      selectedLanguage === lang
-                        ? "bg-blue-500/10 text-blue-400 border-blue-500/20" 
-                        : "bg-transparent text-slate-400 border-transparent hover:bg-white/5"
-                    }`}
-                  >
-                    <span>{lang}</span>
-                    <span className="text-xs opacity-55">{langCount}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          
-          <div className="mt-auto pt-4 border-t border-white/5 shrink-0">
-            <div className="p-4 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10">
-              <p className="text-xs text-slate-400 mb-2 font-medium">Community Stats</p>
-              <div className="flex justify-between text-sm">
-                <span className="text-slate-400">Active Students</span>
-                <span className="text-blue-400 font-bold">1.2k</span>
-              </div>
-              <div className="flex justify-between text-sm mt-1">
-                <span className="text-slate-400">Total Snippets</span>
-                <span className="text-purple-400 font-bold">{posts.length}</span>
-              </div>
-            </div>
-          </div>
-        </aside>
+
 
         {/* Main Feed Content Area */}
-        <main className="flex-1 p-8 overflow-y-auto bg-grid-white/[0.02] flex flex-col">
+        <main className="flex-1 max-w-7xl w-full p-8 overflow-y-auto bg-grid-white/[0.02] flex flex-col">
           
           {/* Mobile search bar input holder details */}
           <div className="relative mb-6 md:hidden w-full max-w-md shrink-0">
@@ -386,55 +349,11 @@ export default function ComputerPracticalCodesApp() {
             )}
           </div>
 
-          {/* Database offline indicator info */}
-          {isMongoFallback && (
-            <div className="mb-6 p-3 bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs rounded-xl flex items-center gap-2 shrink-0">
-              <Info size={14} className="shrink-0" />
-              <span>No <code>MONGO_URI</code> set. Currently persisting dynamically in server memory file fallback wrappers.</span>
-            </div>
-          )}
 
-          {/* Intro header content block */}
-          <header className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 shrink-0">
-            <div>
-              <h1 className="text-3xl font-bold text-white tracking-tight">Recent Practical Codes</h1>
-              <p className="text-slate-400 mt-1">Shared by your classmates in CS Batch 2026</p>
-            </div>
-            <div className="flex gap-2 text-xs">
-              <span className="px-3 py-1.5 bg-slate-800 rounded-full border border-white/10 text-slate-300">Trending</span>
-              <span className="px-3 py-1.5 bg-slate-800 rounded-full border border-white/10 text-slate-300">Most Copied</span>
-            </div>
-          </header>
 
-          {/* Mobile Pills Language row */}
-          <div className="flex md:hidden flex-wrap gap-1.5 mb-6 bg-slate-900/40 p-2.5 rounded-xl border border-white/5 shrink-0 overflow-x-auto no-scrollbar">
-            <button 
-              onClick={() => setSelectedLanguage("All")}
-              className={`px-3 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-all ${
-                selectedLanguage === "All" 
-                  ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" 
-                  : "bg-transparent text-slate-400 border-transparent hover:bg-white/5"
-              }`}
-            >
-              All ({posts.length})
-            </button>
-            {LANGUAGES.map((lang) => {
-              const count = posts.filter(p => p.language === lang).length;
-              return (
-                <button 
-                  key={lang}
-                  onClick={() => setSelectedLanguage(lang)}
-                  className={`px-3 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-all ${
-                    selectedLanguage === lang 
-                      ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" 
-                      : "bg-transparent text-slate-400 border-transparent hover:bg-white/5"
-                  }`}
-                >
-                  {lang} ({count})
-                </button>
-              );
-            })}
-          </div>
+
+
+
 
           {/* Error Message Section */}
           {errorState && (
@@ -492,7 +411,7 @@ export default function ComputerPracticalCodesApp() {
                               <span>•</span>
                               <span className="truncate">By {post.author}</span>
                               <span>•</span>
-                              <span>{post.createdAt ? new Date(post.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Today"}</span>
+                              <span>{formatDate(post.createdAt)}</span>
                             </div>
                           </div>
 
@@ -594,43 +513,12 @@ export default function ComputerPracticalCodesApp() {
             </div>
           )}
 
-          {/* Exam Season highlight interactive helper banner */}
-          <div className="mt-8 p-6 bg-purple-600/10 border border-purple-500/20 rounded-2xl flex flex-col md:flex-row items-stretch md:items-center gap-6 shrink-0">
-            <div className="p-3 bg-purple-500/20 rounded-xl max-w-max">
-              <svg className="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <div className="flex-grow">
-              <h4 className="text-white font-bold">Exam Season is Here!</h4>
-              <p className="text-slate-400 text-sm mt-1">The most searched practical for this week is &quot;Socket Programming in Java&quot;. Check out the latest student uploads.</p>
-            </div>
-            <button 
-              onClick={() => {
-                setSelectedLanguage("Java");
-                setSearchQuery("Socket");
-                showToast("Applied Java Socket Programming Filter", "info");
-              }}
-              className="px-5 py-2 bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold rounded-lg shrink-0 transition-all select-none active:scale-95 text-center"
-            >
-              Browse Exam Set
-            </button>
-          </div>
+
 
         </main>
       </div>
 
-      {/* Sleek Minimalist Footer Bar */}
-      <footer className="h-10 bg-slate-950 border-t border-white/5 px-6 flex items-center justify-between text-[10px] text-slate-500 uppercase tracking-widest shrink-0 select-none">
-        <span>Computer Practical Codes &copy; {new Date().getFullYear()}</span>
-        <div className="flex gap-4">
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> 
-            {isMongoFallback ? "Static Client Sandbox" : "MongoDB Secured Online"}
-          </span>
-          <span className="hidden sm:inline">Node.js Applet Production</span>
-        </div>
-      </footer>
+
 
       {/* Interactive Detail View Modal Code Portal block */}
       <AnimatePresence>
@@ -697,7 +585,7 @@ export default function ComputerPracticalCodesApp() {
                         <Calendar size={13} className="text-purple-400" />
                       </div>
                       <span className="text-slate-300 text-sm font-medium">
-                        {new Date(selectedPost.createdAt).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
+                        {formatDate(selectedPost.createdAt)}
                       </span>
                     </div>
                   </div>
@@ -788,8 +676,7 @@ export default function ComputerPracticalCodesApp() {
             >
               <div className="flex justify-between items-start mb-6">
                 <div>
-                  <h3 className="text-xl font-bold font-sans text-white">Share Practical Solution</h3>
-                  <p className="text-slate-400 text-xs mt-1 font-sans">Publish computer script solutions to synchronize worksheets with classmates.</p>
+                  <h3 className="text-xl font-bold font-sans text-white">Upload Code</h3>
                 </div>
                 <button 
                   onClick={() => setIsNewPostOpen(false)}
@@ -808,10 +695,9 @@ export default function ComputerPracticalCodesApp() {
                     <input 
                       type="text"
                       required
-                      placeholder="e.g. Binary Search Tree Nodes"
                       value={newTitle}
                       onChange={(e) => setNewTitle(e.target.value)}
-                      className="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all"
+                      className="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all"
                     />
                   </div>
                   <div className="space-y-1">
@@ -823,7 +709,7 @@ export default function ComputerPracticalCodesApp() {
                       onChange={(e) => setNewLanguage(e.target.value)}
                       className="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/40 cursor-pointer"
                     >
-                      {LANGUAGES.map((lang) => (
+                      {["Python", "SQL", "Other"].map((lang) => (
                         <option key={lang} value={lang} className="bg-[#171f33] text-white">
                           {lang}
                         </option>
@@ -835,15 +721,14 @@ export default function ComputerPracticalCodesApp() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="block text-xs font-mono text-slate-300 font-medium pl-1">
-                      Author Name / Handle <span className="text-red-400">*</span>
+                      Written By <span className="text-red-400">*</span>
                     </label>
                     <input 
                       type="text"
                       required
-                      placeholder="e.g. Rahul Sharma"
                       value={newAuthor}
                       onChange={(e) => setNewAuthor(e.target.value)}
-                      className="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all"
+                      className="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all"
                     />
                   </div>
                   <div className="space-y-1">
@@ -852,10 +737,9 @@ export default function ComputerPracticalCodesApp() {
                     </label>
                     <input 
                       type="text"
-                      placeholder="e.g. Press 1 to insert and 2 to traverse"
                       value={newDescription}
                       onChange={(e) => setNewDescription(e.target.value)}
-                      className="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all"
+                      className="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all"
                     />
                   </div>
                 </div>
@@ -874,8 +758,7 @@ export default function ComputerPracticalCodesApp() {
                     onChange={(e) => setNewCode(e.target.value)}
                     required
                     rows={7}
-                    placeholder="Paste your code practical scripts here..."
-                    className="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-xs font-mono text-[#89ceff] leading-relaxed placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all resize-none"
+                    className="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-xs font-mono text-[#89ceff] leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all resize-none"
                   />
                 </div>
 

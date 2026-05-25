@@ -15,7 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Computer Practical Codes | Student Code Hub",
+  title: "Sharing is caring 😝 | Student Code Hub",
   description: "A beautiful, premium digital workspace where students can upload, search, filter, and easily copy programming codes shared by classmates.",
 };
 
