@@ -316,9 +316,6 @@ export default function ComputerPracticalCodesApp() {
             <Plus size={16} />
             <span>New Post</span>
           </button>
-          <div className="w-8 h-8 rounded-full bg-slate-700 border border-white/20 flex items-center justify-center text-slate-300 font-semibold text-xs select-none" title={newAuthor || "Student Profile"}>
-            {newAuthor ? newAuthor.charAt(0).toUpperCase() : "S"}
-          </div>
         </div>
       </nav>
 
